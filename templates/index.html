@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Orchestrator | Distributed Systems Control Center</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #080c16;
+            --surface-color: rgba(13, 20, 38, 0.45);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-hover: rgba(255, 255, 255, 0.12);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            
+            --primary: #00f2fe;
+            --primary-glow: rgba(0, 242, 254, 0.3);
+            --secondary: #7f00ff;
+            --secondary-glow: rgba(127, 0, 255, 0.3);
+            
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.2);
+            --error: #ef4444;
+            --error-glow: rgba(239, 68, 68, 0.2);
+            --pending: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(127, 0, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 254, 0.06) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* Glowing buttons */
+        .btn-glow {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            color: #080c16;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Header styling */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-weight: 300;
+            color: var(--primary);
+        }
+
+        /* System stats badges */
+        .system-status {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.online { background-color: var(--success); box-shadow: 0 0 8px var(--success); }
+        .status-dot.offline { background-color: var(--error); box-shadow: 0 0 8px var(--error); }
+        .status-dot.mock { background-color: var(--warning); box-shadow: 0 0 8px var(--warning); }
+
+        /* Grid Layouts */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom Tabs */
+        .tab-bar {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.35rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.6rem;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-btn.active {
+            color: #080c16;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            font-weight: 600;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-text {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .input-text:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .3s;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-primary);
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+            background-color: #080c16;
+        }
+
+        /* Steppers */
+        .stepper {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+            margin: 1.5rem 0;
+        }
+
+        .stepper::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            z-index: 1;
+        }
+
+        .step-node {
+            display: flex;
+            gap: 1.25rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-indicator {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #111827;
+            border: 2px solid var(--pending);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .step-node.active .step-indicator {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+            background: rgba(0, 242, 254, 0.05);
+            animation: pulse-border 1.5s infinite;
+        }
+
+        .step-node.completed .step-indicator {
+            border-color: var(--success);
+            color: #080c16;
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .step-node.failed .step-indicator {
+            border-color: var(--error);
+            color: #080c16;
+            background: var(--error);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+
+        .step-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .step-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Log / Terminal Console */
+        .terminal-container {
+            background: rgba(5, 8, 16, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: #38bdf8;
+            height: 250px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .terminal-line {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-time {
+            color: var(--pending);
+            user-select: none;
+        }
+
+        .terminal-sys { color: var(--primary); }
+        .terminal-done { color: var(--success); }
+        .terminal-err { color: var(--error); }
+        .terminal-warn { color: var(--warning); }
+
+        /* Report Markdown Styling */
+        .markdown-report {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 2rem;
+            max-height: 700px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 20px rgba(0,0,0,0.4);
+        }
+
+        .markdown-report h1, .markdown-report h2, .markdown-report h3 {
+            color: var(--primary);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .markdown-report h1 { font-size: 1.8rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem; }
+        .markdown-report h2 { font-size: 1.4rem; }
+        .markdown-report h3 { font-size: 1.1rem; }
+
+        .markdown-report p {
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        .markdown-report ul, .markdown-report ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        .markdown-report li {
+            margin-bottom: 0.35rem;
+        }
+
+        .markdown-report code {
+            font-family: 'Fira Code', monospace;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: var(--primary);
+        }
+
+        .markdown-report pre {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .markdown-report pre code {
+            background: none;
+            padding: 0;
+            color: #e5e7eb;
+        }
+
+        .markdown-report blockquote {
+            border-left: 4px solid var(--secondary);
+            background: rgba(127, 0, 255, 0.05);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        /* Historical tasks lists */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:hover, .history-item.active {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--primary);
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            overflow: hidden;
+            width: 75%;
+        }
+
+        .history-query {
+            font-weight: 500;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-id {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .history-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* Badge status colors */
+        .badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .badge.pending { background: rgba(107, 114, 128, 0.15); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.3); }
+        .badge.batched { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge.running { background: rgba(0, 242, 254, 0.15); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.3); }
+        .badge.completed { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge.failed { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        /* Animation utilities */
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(0, 242, 254, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Pulse wave animation */
+        .pulse-wave {
+            position: relative;
+        }
+
+        .pulse-wave::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: var(--primary);
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.4;
+            animation: pulse-wave-effect 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes pulse-wave-effect {
+            0% { transform: scale(1); opacity: 0.4; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        /* Diagram Canvas */
+        .arch-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+
+        .diagram-node {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 0.75rem 1.25rem;
+            width: 250px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .diagram-arrow {
+            color: var(--primary);
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px var(--primary-glow);
+            animation: bounce-arrow 1.5s infinite ease-in-out;
+        }
+
+        @keyframes bounce-arrow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-network-wired"></i>
+                <h1>Antigravity <span>Orchestrator</span></h1>
+            </div>
+            <div class="system-status">
+                <div class="status-badge" title="FastAPI API Gateway">
+                    <span class="status-dot online"></span>
+                    Gateway: ONLINE
+                </div>
+                <div class="status-badge" id="redis-health-badge" title="Redis Message Broker & Pub/Sub">
+                    <span class="status-dot offline" id="redis-health-dot"></span>
+                    Broker: <span id="redis-health-text">OFFLINE</span>
+                </div>
+                <div class="status-badge" id="gemini-health-badge" title="Google Gemini Generative AI Platform">
+                    <span class="status-dot offline" id="gemini-health-dot"></span>
+                    LLM: <span id="gemini-health-text">OFFLINE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="dashboard-grid">
+            <!-- Left Console Sidebar -->
+            <div class="glass-panel" style="display: flex; flex-direction: column; gap: 1.5rem; height: fit-content;">
+                <h3 class="font-display" style="font-size: 1.2rem; margin-bottom: -0.5rem; font-weight: 600;">Control Console</h3>
+                
+                <!-- Submission Panel -->
+                <div class="glass-card" style="background: rgba(0, 242, 254, 0.01); border-color: rgba(0, 242, 254, 0.08);">
+                    <div class="input-group">
+                        <label for="task-query">Submit Complex Prompt</label>
+                        <input type="text" id="task-query" class="input-text" placeholder="e.g., Explain standard design patterns for microservices with code..." value="Compare Kafka and Redis for low-latency event-driven microservices architecture.">
+                    </div>
+                    
+                    <div class="toggle-container">
+                        <div>
+                            <div style="font-weight:600; font-size:0.85rem;">Manual aggregation batching</div>
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Aggr. queries over 3s before worker dispatch</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="enable-batching" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <button id="submit-task-btn" class="btn-glow" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-bolt"></i> Dispatch Agents
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tab-bar">
+                    <button class="tab-btn active" onclick="switchTab('active-monitor')">
+                        <i class="fa-solid fa-desktop"></i> Monitor
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('task-history')">
+                        <i class="fa-solid fa-history"></i> History
+                    </button>
+                    <button class="tab-btn" id="dlq-tab-btn" onclick="switchTab('dlq-panel')">
+                        <i class="fa-solid fa-triangle-exclamation"></i> DLQ
+                    </button>
+                </div>
+
+                <!-- Dynamic Content Area -->
+                <div id="sidebar-tab-content">
+                    <!-- Monitor Tab -->
+                    <div id="tab-active-monitor">
+                        <div id="no-active-task-msg" style="text-align: center; color: var(--text-secondary); padding: 2rem 0; font-size: 0.85rem;">
+                            <i class="fa-solid fa-radar" style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block; opacity: 0.5;"></i>
+                            No task currently selected.<br>Submit a task or select from History.
+                        </div>
+                        
+                        <div id="active-task-container" style="display: none;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                <div>
+                                    <div id="active-task-id" class="history-id">TASK_ID</div>
+                                    <div id="active-task-query" style="font-weight: 600; font-size: 0.9rem; margin-top: 0.25rem;">Query Text...</div>
+                                </div>
+                                <span id="active-task-badge" class="badge running">RUNNING</span>
+                            </div>
+
+                            <!-- Stepper progress -->
+                            <div class="stepper" id="active-task-stepper">
+                                <div class="step-node" id="step-planner">
+                                    <div class="step-indicator">1</div>
+                                    <div class="step-details">
+                                        <div class="step-title">Planner Agent</div>
+                                        <div class="step-desc">Decompose & dependency DAG</div>
+                                    </div>
+                                </div>
+                                <div class="step-node" id="step-retriever">
+                                    <div class="step-indicator">2</div>
+                                    <div class="step-details">
+                                        <div class="step-title">Retriever Agent</div>
+                                        <div class="step-desc">Simulated web crawling context</div>
+                                    </div>
+                                </div>
+                                <div class="step-node" id="step-analyzer">
+                                    <div class="step-indicator">3</div>
+                                    <div class="step-details">
+                                        <div class="step-title">Analyzer Agent</div>
+                                        <div class="step-desc">Insight, gap & metrics synthesis</div>
+                                    </div>
+                                </div>
+                                <div class="step-node" id="step-writer">
+                                    <div class="step-indicator">4</div>
+                                    <div class="step-details">
+                                        <div class="step-title">Writer Agent</div>
+                                        <div class="step-desc">Publication editorial markdown</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div id="tab-task-history" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">LATEST RUNS</span>
+                            <button onclick="loadHistory()" class="btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border-radius: 4px;">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                        </div>
+                        <div class="history-list" id="history-list-container">
+                            <!-- Items populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- DLQ Tab -->
+                    <div id="tab-dlq-panel" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">PERMANENT FAILURES</span>
+                            <button onclick="loadDLQ()" class="btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border-radius: 4px;">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                        </div>
+                        <div class="history-list" id="dlq-list-container">
+                            <!-- Items populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Workspace Frame -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <!-- Main Streaming Frame -->
+                <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <h2 class="font-display" style="font-size: 1.4rem; font-weight: 600;">
+                            <i class="fa-solid fa-terminal" style="color: var(--primary); margin-right: 0.5rem;"></i> Live Log Streams
+                        </h2>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);" id="active-task-timer">
+                            Duration: <span style="font-family: monospace; font-weight: 600; color: var(--text-primary);" id="task-duration-counter">0.00s</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Terminal Console -->
+                    <div class="terminal-container" id="terminal-console">
+                        <div class="terminal-line">
+                            <span class="terminal-time">[SYSTEM]</span>
+                            <span>Console Initialized. Select a task or submit one above to listen to live agent execution outputs...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Markdown Report Panel -->
+                <div class="glass-panel" id="report-glass-panel" style="display: none; border-color: rgba(16, 185, 129, 0.15);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                        <h2 class="font-display" style="font-size: 1.4rem; font-weight: 600; color: var(--success);">
+                            <i class="fa-regular fa-file-lines" style="margin-right: 0.5rem;"></i> Synthesized Markdown Report
+                        </h2>
+                        <button onclick="copyReport()" class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                            <i class="fa-regular fa-copy"></i> Copy Markdown
+                        </button>
+                    </div>
+                    
+                    <!-- Formatted HTML container from Markdown -->
+                    <div class="markdown-report" id="rendered-report">
+                        <!-- Populated by Marked -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script for dashboard orchestration -->
+    <script>
+        let wsClient = null;
+        let activeTaskId = null;
+        let taskStartTime = null;
+        let timerInterval = null;
+
+        // Startup Health Checks
+        window.addEventListener('DOMContentLoaded', () => {
+            checkSystemHealth();
+            loadHistory();
+            setInterval(checkSystemHealth, 5000); // Check stats every 5s
+        });
+
+        // Tab selection management
+        function switchTab(tabId) {
+            const tabs = ['active-monitor', 'task-history', 'dlq-panel'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).style.display = t === tabId ? 'block' : 'none';
+            });
+            
+            // Set tab button active styling
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                const clickAttr = btn.getAttribute('onclick');
+                if (clickAttr.includes(tabId)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            if (tabId === 'task-history') {
+                loadHistory();
+            } else if (tabId === 'dlq-panel') {
+                loadDLQ();
+            }
+        }
+
+        // Fetch System Health metrics
+        async function checkSystemHealth() {
+            try {
+                const response = await fetch('/health');
+                const health = await response.json();
+                
+                // Update badges
+                updateHealthBadge('redis-health', health.redis_connection);
+                updateHealthBadge('gemini-health', health.gemini_api);
+            } catch (error) {
+                console.error("Health diagnostics call failed:", error);
+            }
+        }
+
+        function updateHealthBadge(idPrefix, statusText) {
+            const dot = document.getElementById(`${idPrefix}-dot`);
+            const textSpan = document.getElementById(`${idPrefix}-text`);
+            
+            textSpan.textContent = statusText;
+            
+            if (statusText.toLowerCase().includes('online')) {
+                dot.className = "status-dot online";
+            } else if (statusText.toLowerCase().includes('mock')) {
+                dot.className = "status-dot mock";
+            } else {
+                dot.className = "status-dot offline";
+            }
+        }
+
+        // Submit new query
+        document.getElementById('submit-task-btn').addEventListener('click', async () => {
+            const query = document.getElementById('task-query').value.trim();
+            const useBatching = document.getElementById('enable-batching').checked;
+            
+            if (!query) {
+                alert("Please enter a query prompt!");
+                return;
+            }
+            
+            try {
+                // Toggle Button styling
+                const btn = document.getElementById('submit-task-btn');
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Submitting...`;
+                
+                const response = await fetch('/task', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: query,
+                        bypass_batching: !useBatching
+                    })
+                });
+                
+                const task = await response.json();
+                
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Dispatch Agents`;
+                
+                // Handle WebSocket connection
+                selectAndMonitorTask(task.task_id, query, task.status);
+                
+            } catch (error) {
+                console.error("Task submission failed:", error);
+                alert("Failed to submit task to orchestrator.");
+            }
+        });
+
+        // Fetch task history list
+        async function loadHistory() {
+            try {
+                const response = await fetch('/tasks');
+                const tasks = await response.json();
+                const container = document.getElementById('history-list-container');
+                container.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--text-secondary); padding:1rem 0;">No runs found.</div>`;
+                    return;
+                }
+                
+                tasks.forEach(task => {
+                    const el = document.createElement('div');
+                    el.className = `history-item ${task.task_id === activeTaskId ? 'active' : ''}`;
+                    el.onclick = () => selectAndMonitorTask(task.task_id, task.original_query, task.status);
+                    
+                    const timeString = new Date(task.created_at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    
+                    el.innerHTML = `
+                        <div class="history-info">
+                            <div class="history-query" title="${task.original_query}">${task.original_query}</div>
+                            <div class="history-id">${task.task_id}</div>
+                            <div class="history-meta">
+                                <span><i class="fa-regular fa-clock"></i> ${timeString}</span>
+                            </div>
+                        </div>
+                        <span class="badge ${task.status}">${task.status}</span>
+                    `;
+                    container.appendChild(el);
+                });
+            } catch (error) {
+                console.error("Failed to load historical tasks:", error);
+            }
+        }
+
+        // Fetch Dead Letter Queue (DLQ) list
+        async function loadDLQ() {
+            try {
+                const response = await fetch('/dlq');
+                const dlqItems = await response.json();
+                const container = document.getElementById('dlq-list-container');
+                container.innerHTML = '';
+                
+                if (dlqItems.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--text-secondary); padding:1rem 0;">Dead Letter Queue is empty.</div>`;
+                    return;
+                }
+                
+                dlqItems.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'history-item';
+                    el.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                    
+                    const failTime = new Date(item.failed_at * 1000).toLocaleTimeString();
+                    
+                    el.innerHTML = `
+                        <div class="history-info" style="width:100%;">
+                            <div class="history-query" style="color:var(--error); font-weight:600;">[DLQ Failure] ${item.agent_type.toUpperCase()} Agent</div>
+                            <div class="history-id">Task: ${item.task_id} | Step: ${item.step_id}</div>
+                            <div style="font-size:0.75rem; color:var(--text-primary); margin:0.25rem 0; font-family:monospace; background:rgba(0,0,0,0.3); padding:0.4rem; border-radius:4px; overflow:hidden; text-overflow:ellipsis;">
+                                ${item.error_message}
+                            </div>
+                            <div class="history-meta">
+                                <span><i class="fa-solid fa-clock"></i> Failed: ${failTime}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(el);
+                });
+            } catch (error) {
+                console.error("Failed to load DLQ list:", error);
+            }
+        }
+
+        // Select a task to monitor
+        async function selectAndMonitorTask(taskId, queryText, status) {
+            activeTaskId = taskId;
+            
+            // Update active indicators
+            document.getElementById('no-active-task-msg').style.display = 'none';
+            document.getElementById('active-task-container').style.display = 'block';
+            
+            document.getElementById('active-task-id').textContent = taskId;
+            document.getElementById('active-task-query').textContent = queryText;
+            document.getElementById('active-task-query').title = queryText;
+            
+            updateTaskBadge(status);
+            resetStepper();
+            
+            // Clear previous console logs
+            const consoleEl = document.getElementById('terminal-console');
+            consoleEl.innerHTML = '';
+            appendConsoleLine("SYSTEM", `Subscribing to WebSocket event stream for ${taskId}...`, "terminal-sys");
+            
+            // Clear Report panel
+            document.getElementById('report-glass-panel').style.display = 'none';
+            document.getElementById('rendered-report').innerHTML = '';
+            
+            // Switch view to active monitor
+            switchTab('active-monitor');
+            
+            // Stop existing timer
+            stopTaskTimer();
+            
+            // Hook to WebSocket
+            connectWebSocket(taskId);
+        }
+
+        // Update active badge status in UI
+        function updateTaskBadge(status) {
+            const badge = document.getElementById('active-task-badge');
+            badge.textContent = status;
+            badge.className = `badge ${status}`;
+            
+            // Trigger timer
+            if (status === 'running') {
+                startTaskTimer();
+            } else if (status === 'completed' || status === 'failed') {
+                stopTaskTimer();
+            }
+        }
+
+        // Setup Task Duration timer
+        function startTaskTimer() {
+            taskStartTime = timeNowInSec();
+            document.getElementById('active-task-timer').style.display = 'block';
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const elapsed = timeNowInSec() - taskStartTime;
+                document.getElementById('task-duration-counter').textContent = `${elapsed.toFixed(2)}s`;
+            }, 50);
+        }
+
+        function stopTaskTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function timeNowInSec() {
+            return Date.now() / 1000;
+        }
+
+        // Clear stepper indicators
+        function resetStepper() {
+            const steps = ['planner', 'retriever', 'analyzer', 'writer'];
+            steps.forEach(s => {
+                const el = document.getElementById(`step-${s}`);
+                el.className = "step-node";
+            });
+        }
+
+        // WebSocket pipeline
+        function connectWebSocket(taskId) {
+            if (wsClient) {
+                wsClient.close();
+            }
+            
+            // Support local environments cleanly
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/${taskId}`;
+            
+            wsClient = new WebSocket(wsUrl);
+            
+            wsClient.onmessage = function(event) {
+                const update = JSON.parse(event.data);
+                
+                // If the message is a historical sync
+                if (update.payload && update.payload.graph) {
+                    processHistoricalGraph(update.payload.graph);
+                    return;
+                }
+                
+                processLiveProgressUpdate(update);
+            };
+            
+            wsClient.onclose = function() {
+                appendConsoleLine("SYSTEM", "WebSocket pipeline connection closed.", "terminal-warn");
+            };
+            
+            wsClient.onerror = function(err) {
+                console.error("WebSocket pipeline error:", err);
+                appendConsoleLine("SYSTEM", "WebSocket pipeline error detected.", "terminal-err");
+            };
+        }
+
+        // Populate state using historical graphs from Redis
+        function processHistoricalGraph(graph) {
+            appendConsoleLine("SYSTEM", `Restored historical records for task ${graph.task_id}.`, "terminal-sys");
+            updateTaskBadge(graph.status);
+            
+            // Map step status states
+            graph.steps.forEach(step => {
+                updateStepperUI(step.agent_type, step.status);
+                
+                if (step.status === 'completed') {
+                    appendConsoleLine(step.agent_type.toUpperCase(), `[✓] Completed: ${step.description}`, "terminal-done");
+                } else if (step.status === 'failed') {
+                    appendConsoleLine(step.agent_type.toUpperCase(), `[✗] FAILED: ${step.error}`, "terminal-err");
+                } else if (step.status === 'running') {
+                    appendConsoleLine(step.agent_type.toUpperCase(), `Executing subtask...`, "terminal-sys");
+                }
+            });
+            
+            // If the final response is already compiled, render it immediately
+            if (graph.final_response) {
+                renderFinalReport(graph.final_response);
+            }
+        }
+
+        // Process live streaming event updates
+        function processLiveProgressUpdate(update) {
+            const timeStr = new Date(update.timestamp * 1000).toLocaleTimeString([], { hour12: false });
+            let styleClass = "terminal-sys";
+            
+            if (update.status === 'completed') {
+                styleClass = "terminal-done";
+            } else if (update.status === 'failed') {
+                styleClass = "terminal-err";
+            } else if (update.status === 'batched') {
+                styleClass = "terminal-warn";
+            }
+            
+            const agentName = update.agent_type ? update.agent_type.toUpperCase() : "SYSTEM";
+            appendConsoleLine(agentName, update.message, styleClass);
+            
+            // Adjust active badge
+            updateTaskBadge(update.status);
+            
+            // Update the graphical stepper nodes
+            if (update.agent_type) {
+                updateStepperUI(update.agent_type, update.status);
+            }
+            
+            // Check if this update carries the final response report
+            if (update.payload && update.payload.final_report) {
+                renderFinalReport(update.payload.final_report);
+            }
+            
+            // If task finalized, refresh local history tabs
+            if (update.status === 'completed' || update.status === 'failed') {
+                loadHistory();
+            }
+        }
+
+        // Update active step nodes in graph
+        function updateStepperUI(agentType, status) {
+            const node = document.getElementById(`step-${agentType.toLowerCase()}`);
+            if (!node) return;
+            
+            // Class resets
+            node.className = "step-node";
+            
+            if (status === 'running') {
+                node.classList.add('active');
+            } else if (status === 'completed') {
+                node.classList.add('completed');
+            } else if (status === 'failed') {
+                node.classList.add('failed');
+            }
+        }
+
+        // Render compilation markdown output
+        function renderFinalReport(markdownText) {
+            const panel = document.getElementById('report-glass-panel');
+            const container = document.getElementById('rendered-report');
+            
+            panel.style.display = 'block';
+            container.innerHTML = marked.parse(markdownText);
+            
+            // Smooth scroll down to the rendered report
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Write line to terminal console
+        function appendConsoleLine(source, message, styleClass) {
+            const consoleEl = document.getElementById('terminal-console');
+            const line = document.createElement('div');
+            line.className = "terminal-line";
+            
+            const timeStr = new Date().toLocaleTimeString([], { hour12: false });
+            
+            line.innerHTML = `
+                <span class="terminal-time">[${timeStr}]</span>
+                <span class="${styleClass}">[${source}]</span>
+                <span>${message}</span>
+            `;
+            
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight; // Auto scroll
+        }
+
+        // Copy markdown output
+        function copyReport() {
+            // Get original task details or fetch them to retrieve raw md text
+            if (!activeTaskId) return;
+            
+            fetch(`/tasks/${activeTaskId}`)
+                .then(r => r.json())
+                .then(task => {
+                    if (task.final_response) {
+                        navigator.clipboard.writeText(task.final_response);
+                        alert("Markdown report copied to clipboard successfully!");
+                    } else {
+                        alert("No compiled report found to copy.");
+                    }
+                })
+                .catch(err => {
+                    console.error("Failed to copy report text:", err);
+                });
+        }
+    </script>
+</body>
+</html>
